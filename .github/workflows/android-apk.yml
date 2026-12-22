@@ -45,8 +45,25 @@ jobs:
             JAVA_PATH="$(dirname "$(dirname "$(readlink -f "$(command -v java)")")")"
           fi
           SDK_PATH="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/lib/android-sdk}}"
+          if [ ! -d "$SDK_PATH/build-tools/36.1.0" ]; then
+            echo "build-tools/36.1.0 missing in $SDK_PATH; checking sdkmanager..."
+            SDKM="$(command -v sdkmanager || find / -name sdkmanager 2>/dev/null | head -n 1 || true)"
+            if [ -n "$SDKM" ]; then
+              yes | "$SDKM" --sdk_root="$SDK_PATH" "build-tools;36.1.0" "platform-tools" "platforms;android-36" || true
+            else
+              echo "sdkmanager not found; installing minimal cmdline-tools..."
+              mkdir -p "$SDK_PATH/cmdline-tools"
+              curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmd.zip
+              unzip -q /tmp/cmd.zip -d "$SDK_PATH/cmdline-tools"
+              rm -rf "$SDK_PATH/cmdline-tools/latest"
+              mv "$SDK_PATH/cmdline-tools/cmdline-tools" "$SDK_PATH/cmdline-tools/latest"
+              yes | "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_PATH" --licenses >/dev/null || true
+              "$SDK_PATH/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_PATH" "build-tools;36.1.0" "platform-tools" "platforms;android-36"
+            fi
+          fi
           echo "Using JAVA_PATH=$JAVA_PATH"
           echo "Using SDK_PATH=$SDK_PATH"
+          ls -la "$SDK_PATH/build-tools/" || true
           cat << EOF > "$HOME/.config/godot/editor_settings-4.8.tres"
           [gd_resource type="EditorSettings" format=3]
 
