@@ -81,7 +81,7 @@ func clear_all_inputs() -> void:
 	touch_drift_just_released = false
 	touch_action_just_pressed = false
 	for act: String in ["move_forward", "move_backward", "move_left", "move_right", "action_drift_jump", "action_interact"]:
-		if Input.has_action(act) and Input.is_action_pressed(act):
+		if InputMap.has_action(act) and Input.is_action_pressed(act):
 			Input.action_release(act)
 
 
