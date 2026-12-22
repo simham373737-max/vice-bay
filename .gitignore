@@ -1,0 +1,15 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+export_presets.cfg
+*.translation
+
+# Mono / .NET (unused)
+.mono/
+data_*/
+
+# System
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak

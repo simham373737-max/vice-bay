@@ -1,0 +1,67 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/world.tscn" id="1_world"]
+[ext_resource type="Shader" path="res://shaders/sky_dome.gdshader" id="2_sky_shader"]
+[ext_resource type="Script" path="res://world/preview_camera.gd" id="3_cam"]
+[ext_resource type="Script" path="res://world/preview_overlay.gd" id="4_overlay"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
+shader = ExtResource("2_sky_shader")
+shader_parameter/zenith_color = Color(0.11, 0.08, 0.28, 1)
+shader_parameter/mid_color = Color(0.56, 0.21, 0.44, 1)
+shader_parameter/horizon_color = Color(1, 0.48, 0.26, 1)
+shader_parameter/ground_color = Color(0.08, 0.05, 0.14, 1)
+shader_parameter/sun_color = Color(1, 0.78, 0.46, 1)
+shader_parameter/sun_size = 0.042
+shader_parameter/mie_strength = 0.85
+shader_parameter/star_visibility = 0.12
+shader_parameter/cloud_opacity = 0.28
+
+[sub_resource type="Sky" id="Sky_vice"]
+sky_material = SubResource("ShaderMaterial_sky")
+
+[sub_resource type="Environment" id="Environment_vice"]
+background_mode = 2
+sky = SubResource("Sky_vice")
+ambient_light_source = 3
+ambient_light_color = Color(0.66, 0.42, 0.56, 1)
+ambient_light_sky_contribution = 0.72
+ambient_light_energy = 0.85
+tonemap_mode = 3
+tonemap_exposure = 1.05
+glow_enabled = true
+glow_normalized = false
+glow_intensity = 0.65
+glow_strength = 0.9
+glow_bloom = 0.18
+glow_blend_mode = 1
+glow_hdr_threshold = 1.0
+fog_enabled = true
+fog_light_color = Color(0.88, 0.46, 0.42, 1)
+fog_density = 0.0018
+fog_sky_affect = 0.25
+
+[node name="Main" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_vice")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.642788, 0.262003, -0.719846, 0, 0.939693, 0.34202, 0.766044, -0.219846, 0.604023, 0, 80, 0)
+light_color = Color(1, 0.76, 0.54, 1)
+light_energy = 1.65
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 140.0
+
+[node name="World" parent="." instance=ExtResource("1_world")]
+
+[node name="PreviewCamera" type="Camera3D" parent="."]
+current = true
+fov = 68.0
+far = 900.0
+script = ExtResource("3_cam")
+
+[node name="PreviewOverlay" type="CanvasLayer" parent="."]
+script = ExtResource("4_overlay")
+camera_path = NodePath("../PreviewCamera")
