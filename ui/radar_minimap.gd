@@ -12,11 +12,12 @@ const MAP_RANGE: float = 135.0
 var _police: PoliceAI = null
 var _race: RaceManager = null
 var _blink: float = 0.0
+var _redraw_accum: float = 0.0
 
 
 func _ready() -> void:
-	custom_minimum_size = Vector2(148.0, 148.0)
-	size = Vector2(148.0, 148.0)
+	custom_minimum_size = Vector2(144.0, 144.0)
+	size = Vector2(144.0, 144.0)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_police = get_node_or_null(police_ai_path) as PoliceAI
 	_race = get_node_or_null(race_manager_path) as RaceManager
@@ -24,7 +25,10 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_blink += delta * 7.0
-	queue_redraw()
+	_redraw_accum += delta
+	if _redraw_accum >= 0.033:
+		_redraw_accum = 0.0
+		queue_redraw()
 
 
 func _draw() -> void:

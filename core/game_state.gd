@@ -55,7 +55,9 @@ var action_available: bool = false
 var touch_move: Vector2 = Vector2.ZERO
 var touch_drift_held: bool = false
 var touch_drift_just_released: bool = false
+var touch_sprint_held: bool = false
 var touch_action_just_pressed: bool = false
+var camera_look_delta: Vector2 = Vector2.ZERO
 
 # Derived audio telemetry
 var vehicle_speed_kmh: float = 0.0
@@ -79,10 +81,42 @@ func clear_all_inputs() -> void:
 	touch_move = Vector2.ZERO
 	touch_drift_held = false
 	touch_drift_just_released = false
+	touch_sprint_held = false
 	touch_action_just_pressed = false
+	camera_look_delta = Vector2.ZERO
 	for act: String in ["move_forward", "move_backward", "move_left", "move_right", "action_drift_jump", "action_interact"]:
 		if InputMap.has_action(act) and Input.is_action_pressed(act):
 			Input.action_release(act)
+
+
+func is_sprint_held() -> bool:
+	if not has_started or is_paused:
+		return false
+	return touch_sprint_held or Input.is_key_pressed(KEY_SHIFT)
+
+
+func consume_camera_look_delta() -> Vector2:
+	var d: Vector2 = camera_look_delta
+	camera_look_delta = Vector2.ZERO
+	return d
+
+
+func get_safe_margins(vp_size: Vector2) -> Vector4:
+	## Returns safe margins (left, top, right, bottom) converted from physical window pixels
+	## into canvas viewport coordinates so punch-hole cutouts never break layout on Android.
+	var win: Vector2i = DisplayServer.window_get_size()
+	if win.x <= 0 or win.y <= 0 or vp_size.x <= 0.0 or vp_size.y <= 0.0:
+		return Vector4(18.0, 14.0, 18.0, 14.0)
+	var safe: Rect2i = DisplayServer.get_display_safe_area()
+	if safe.size.x <= 0 or safe.size.y <= 0:
+		return Vector4(18.0, 14.0, 18.0, 14.0)
+	var sx: float = vp_size.x / float(win.x)
+	var sy: float = vp_size.y / float(win.y)
+	var left: float = clampf(float(safe.position.x) * sx, 16.0, 72.0)
+	var top: float = clampf(float(safe.position.y) * sy, 12.0, 56.0)
+	var right: float = clampf(float(win.x - (safe.position.x + safe.size.x)) * sx, 16.0, 72.0)
+	var bot: float = clampf(float(win.y - (safe.position.y + safe.size.y)) * sy, 14.0, 48.0)
+	return Vector4(left, top, right, bot)
 
 
 func start_game() -> void:

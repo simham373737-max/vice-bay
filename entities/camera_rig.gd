@@ -58,14 +58,19 @@ func _process(delta: float) -> void:
 		else:
 			back = back.normalized()
 
-		var target_yaw: float = atan2(back.x, back.z)
-		_smooth_yaw = lerp_angle(_smooth_yaw, target_yaw, clampf(delta * 3.2, 0.0, 1.0))
+		var look_d: Vector2 = GameState.consume_camera_look_delta()
+		if look_d.length_squared() > 0.001:
+			_smooth_yaw -= look_d.x * 0.0065
+		else:
+			var target_yaw: float = atan2(back.x, back.z)
+			_smooth_yaw = lerp_angle(_smooth_yaw, target_yaw, clampf(delta * 2.2, 0.0, 1.0))
+
 		var offset: Vector3 = Vector3(sin(_smooth_yaw), 0.0, cos(_smooth_yaw)) * dist_p + Vector3.UP * height_p
 		var desired: Vector3 = p.global_position + offset
 		var min_py: float = TerrainHeight.get_surface_height(desired.x, desired.z) + 1.0
 		desired.y = maxf(desired.y, maxf(min_py, TerrainHeight.SEA_LEVEL + 1.4))
 
-		global_position = global_position.lerp(desired, clampf(delta * 7.0, 0.0, 1.0))
-		_smooth_target = _smooth_target.lerp(p.global_position + Vector3.UP * 1.35, clampf(delta * 10.0, 0.0, 1.0))
+		global_position = global_position.lerp(desired, clampf(delta * 8.0, 0.0, 1.0))
+		_smooth_target = _smooth_target.lerp(p.global_position + Vector3.UP * 1.42, clampf(delta * 11.0, 0.0, 1.0))
 		look_at(_smooth_target, Vector3.UP)
-		fov = lerpf(fov, 64.0, delta * 4.0)
+		fov = lerpf(fov, 72.0 if GameState.is_sprint_held() else 64.0, delta * 5.0)

@@ -135,6 +135,25 @@ func _refresh_labels() -> void:
 func _make_btn(txt: String, cb: Callable) -> Button:
 	var b: Button = Button.new()
 	b.text = txt
-	b.custom_minimum_size = Vector2(260.0, 38.0)
+	b.custom_minimum_size = Vector2(276.0, 40.0)
+	b.add_theme_font_size_override("font_size", 15)
+	b.add_theme_color_override("font_color", Color(0.98, 0.96, 1.0))
+	var normal: StyleBoxFlat = StyleBoxFlat.new()
+	normal.bg_color = Color(0.14, 0.10, 0.28, 0.85)
+	normal.border_color = Color(0.24, 0.90, 1.0, 0.45)
+	normal.border_width_left = 1
+	normal.border_width_right = 1
+	normal.border_width_top = 1
+	normal.border_width_bottom = 1
+	normal.corner_radius_top_left = 10
+	normal.corner_radius_top_right = 10
+	normal.corner_radius_bottom_left = 10
+	normal.corner_radius_bottom_right = 10
+	var hover: StyleBoxFlat = normal.duplicate() as StyleBoxFlat
+	hover.bg_color = Color(0.24, 0.16, 0.44, 0.95)
+	hover.border_color = Color(1.0, 0.36, 0.78, 0.85)
+	b.add_theme_stylebox_override("normal", normal)
+	b.add_theme_stylebox_override("hover", hover)
+	b.add_theme_stylebox_override("pressed", hover)
 	b.pressed.connect(cb)
 	return b

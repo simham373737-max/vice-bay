@@ -162,7 +162,7 @@ func apply_weather(rain: bool) -> void:
 	if _rain_inst != null:
 		_rain_inst.visible = rain
 	if _district != null:
-		_district.set_weather_wetness(0.95 if rain else 0.28)
+		_district.set_weather_wetness(0.95 if rain else 0.18)
 	apply_time_preset(GameState.time_preset)
 
 

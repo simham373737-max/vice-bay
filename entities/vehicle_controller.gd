@@ -404,6 +404,9 @@ func _physics_process(delta: float) -> void:
 		throttle = -mv.y
 		steer_input = -mv.x
 		drift_held = GameState.is_drift_jump_held()
+		if GameState.is_sprint_held() and _boost_timer < 0.25:
+			_boost_timer = 0.35
+			GameState.boost_triggered.emit(0.4)
 	elif is_ai_controlled:
 		throttle = ai_throttle
 		steer_input = ai_steer

@@ -4,11 +4,12 @@ extends CharacterBody3D
 ## Articulated procedural Vice Bay protagonist with smooth idle, walk, sprint,
 ## jump, and ocean swimming animations, plus safe vehicle enter/exit checks.
 
-const WALK_SPEED: float = 7.4
-const SWIM_SPEED: float = 5.2
-const JUMP_VELOCITY: float = 8.4
+const WALK_SPEED: float = 7.2
+const SPRINT_SPEED: float = 12.2
+const SWIM_SPEED: float = 5.4
+const JUMP_VELOCITY: float = 8.8
 const GRAVITY: float = 18.0
-const ENTER_RADIUS: float = 4.6
+const ENTER_RADIUS: float = 5.2
 
 var _model_root: Node3D = null
 var _head: Node3D = null
@@ -106,10 +107,13 @@ func _make_pivot(pos: Vector3) -> Node3D:
 
 
 func _make_limb(size: Vector3, mat: Material, pos: Vector3) -> MeshInstance3D:
-	var bm: BoxMesh = BoxMesh.new()
-	bm.size = size
+	var cap: CapsuleMesh = CapsuleMesh.new()
+	cap.radius = maxf(0.05, minf(size.x, size.z) * 0.55)
+	cap.height = maxf(cap.radius * 2.0 + 0.02, size.y)
+	cap.radial_segments = 10
+	cap.rings = 4
 	var mi: MeshInstance3D = MeshInstance3D.new()
-	mi.mesh = bm
+	mi.mesh = cap
 	mi.material_override = mat
 	mi.position = pos
 	return mi
@@ -216,7 +220,7 @@ func _physics_process(delta: float) -> void:
 		move_dir = move_dir.normalized()
 
 	_is_swimming = global_position.y < TerrainHeight.SEA_LEVEL - 0.15
-	var target_speed: float = SWIM_SPEED if _is_swimming else WALK_SPEED
+	var target_speed: float = SWIM_SPEED if _is_swimming else (SPRINT_SPEED if GameState.is_sprint_held() else WALK_SPEED)
 
 	velocity.x = lerpf(velocity.x, move_dir.x * target_speed, delta * 10.0)
 	velocity.z = lerpf(velocity.z, move_dir.z * target_speed, delta * 10.0)

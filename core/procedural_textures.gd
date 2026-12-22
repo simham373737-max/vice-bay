@@ -120,9 +120,9 @@ static func _build_asphalt_textures() -> void:
 
 			albedo.set_pixel(x, y, col)
 			rough.set_pixel(x, y, Color(rough_val, rough_val, rough_val, 1.0))
-			height_buf[y * size + x] = (0.15 if is_crack else (0.5 + grit * 2.0 + wear * 0.15))
+			height_buf[y * size + x] = (0.42 if is_crack else (0.5 + grit * 0.45 + wear * 0.04))
 
-	var normal: Image = _normal_from_heights(height_buf, size, 2.2)
+	var normal: Image = _normal_from_heights(height_buf, size, 0.55)
 	_cache["asphalt_albedo"] = _make_tex(albedo)
 	_cache["asphalt_rough"] = _make_tex(rough)
 	_cache["asphalt_normal"] = _make_tex(normal)

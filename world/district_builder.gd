@@ -150,8 +150,8 @@ func _add_terrain_vertex(st: SurfaceTool, pos: Vector3) -> void:
 func _build_ocean() -> void:
 	var plane: PlaneMesh = PlaneMesh.new()
 	plane.size = Vector2(720.0, 760.0)
-	plane.subdivide_width = 72
-	plane.subdivide_depth = 72
+	plane.subdivide_width = 52
+	plane.subdivide_depth = 52
 
 	var shader: Shader = load("res://shaders/ocean.gdshader") as Shader
 	ocean_material = ShaderMaterial.new()
@@ -174,7 +174,7 @@ func _make_asphalt_material(uv_scale: Vector2) -> ShaderMaterial:
 	mat.set_shader_parameter("rough_tex", ProceduralTextures.get_texture("asphalt_rough"))
 	mat.set_shader_parameter("normal_tex", ProceduralTextures.get_texture("asphalt_normal"))
 	mat.set_shader_parameter("uv_scale", uv_scale)
-	mat.set_shader_parameter("wetness", 0.32)
+	mat.set_shader_parameter("wetness", 0.22)
 	asphalt_materials.append(mat)
 	return mat
 
@@ -798,14 +798,11 @@ func _spawn_palm_multimesh(parent: Node3D) -> void:
 	trunk_mat.albedo_color = Color(0.46, 0.34, 0.24)
 	trunk_mat.roughness = 0.9
 
-	var canopy_mesh: SphereMesh = SphereMesh.new()
-	canopy_mesh.radius = 2.8
-	canopy_mesh.height = 1.6
-	canopy_mesh.radial_segments = 8
-	canopy_mesh.rings = 4
+	var canopy_mesh: ArrayMesh = _build_palm_fronds_mesh()
 	var canopy_mat: StandardMaterial3D = StandardMaterial3D.new()
-	canopy_mat.albedo_color = Color(0.18, 0.50, 0.24)
-	canopy_mat.roughness = 0.72
+	canopy_mat.albedo_color = Color(0.16, 0.52, 0.24)
+	canopy_mat.roughness = 0.70
+	canopy_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
 
 	var trunk_mm: MultiMesh = MultiMesh.new()
 	trunk_mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -838,6 +835,40 @@ func _spawn_palm_multimesh(parent: Node3D) -> void:
 	c_inst.material_override = canopy_mat
 	c_inst.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 	parent.add_child(c_inst)
+
+
+func _build_palm_fronds_mesh() -> ArrayMesh:
+	var st: SurfaceTool = SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var frond_count: int = 7
+	for i: int in range(frond_count):
+		var yaw: float = float(i) / float(frond_count) * TAU
+		var dir: Vector3 = Vector3(cos(yaw), 0.0, sin(yaw))
+		var side: Vector3 = Vector3(-dir.z, 0.0, dir.x)
+		var p0: Vector3 = Vector3(0.0, 0.0, 0.0)
+		var p1_l: Vector3 = dir * 1.4 + side * 0.45 + Vector3.UP * 0.65
+		var p1_r: Vector3 = dir * 1.4 - side * 0.45 + Vector3.UP * 0.65
+		var p2_l: Vector3 = dir * 2.7 + side * 0.34 + Vector3.UP * 0.05
+		var p2_r: Vector3 = dir * 2.7 - side * 0.34 + Vector3.UP * 0.05
+		var tip: Vector3 = dir * 3.7 + Vector3.DOWN * 0.95
+
+		st.add_vertex(p0)
+		st.add_vertex(p1_l)
+		st.add_vertex(p1_r)
+
+		st.add_vertex(p1_l)
+		st.add_vertex(p2_l)
+		st.add_vertex(p1_r)
+
+		st.add_vertex(p1_r)
+		st.add_vertex(p2_l)
+		st.add_vertex(p2_r)
+
+		st.add_vertex(p2_l)
+		st.add_vertex(tip)
+		st.add_vertex(p2_r)
+	st.generate_normals()
+	return st.commit()
 
 
 func _spawn_streetlight_multimesh(parent: Node3D) -> void:
