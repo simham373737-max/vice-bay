@@ -1,9 +1,17 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene load_steps=16 format=3]
 
 [ext_resource type="PackedScene" path="res://scenes/world.tscn" id="1_world"]
 [ext_resource type="Shader" path="res://shaders/sky_dome.gdshader" id="2_sky_shader"]
-[ext_resource type="Script" path="res://world/preview_camera.gd" id="3_cam"]
-[ext_resource type="Script" path="res://world/preview_overlay.gd" id="4_overlay"]
+[ext_resource type="Script" path="res://entities/camera_rig.gd" id="3_cam"]
+[ext_resource type="PackedScene" path="res://scenes/player.tscn" id="4_player"]
+[ext_resource type="PackedScene" path="res://scenes/hud.tscn" id="5_hud"]
+[ext_resource type="Script" path="res://world/environment_manager.gd" id="6_envmgr"]
+[ext_resource type="Script" path="res://world/traffic_ai.gd" id="7_traffic"]
+[ext_resource type="Script" path="res://world/pedestrian_ai.gd" id="8_peds"]
+[ext_resource type="Script" path="res://world/police_ai.gd" id="9_police"]
+[ext_resource type="Script" path="res://world/race_manager.gd" id="10_race"]
+[ext_resource type="Script" path="res://core/audio_synth.gd" id="11_audio"]
+[ext_resource type="Script" path="res://world/game_bootstrap.gd" id="12_boot"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_sky"]
 shader = ExtResource("2_sky_shader")
@@ -52,16 +60,45 @@ light_color = Color(1, 0.76, 0.54, 1)
 light_energy = 1.65
 shadow_enabled = true
 directional_shadow_mode = 1
-directional_shadow_max_distance = 140.0
+directional_shadow_max_distance = 135.0
 
 [node name="World" parent="." instance=ExtResource("1_world")]
 
-[node name="PreviewCamera" type="Camera3D" parent="."]
+[node name="EnvironmentManager" type="Node3D" parent="."]
+script = ExtResource("6_envmgr")
+world_env_path = NodePath("../WorldEnvironment")
+sun_light_path = NodePath("../SunLight")
+district_builder_path = NodePath("../World")
+
+[node name="TrafficAI" type="Node3D" parent="."]
+script = ExtResource("7_traffic")
+
+[node name="PedestrianAI" type="Node3D" parent="."]
+script = ExtResource("8_peds")
+
+[node name="PoliceAI" type="Node3D" parent="."]
+script = ExtResource("9_police")
+
+[node name="RaceManager" type="Node3D" parent="."]
+script = ExtResource("10_race")
+
+[node name="AudioSynth" type="Node" parent="."]
+script = ExtResource("11_audio")
+
+[node name="Player" parent="." instance=ExtResource("4_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4, 2.5, 44)
+
+[node name="CameraRig" type="Camera3D" parent="."]
 current = true
-fov = 68.0
-far = 900.0
+fov = 66.0
+far = 920.0
 script = ExtResource("3_cam")
 
-[node name="PreviewOverlay" type="CanvasLayer" parent="."]
-script = ExtResource("4_overlay")
-camera_path = NodePath("../PreviewCamera")
+[node name="GameBootstrap" type="Node3D" parent="."]
+script = ExtResource("12_boot")
+player_path = NodePath("../Player")
+hud_path = NodePath("../HUD")
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+police_ai_path = NodePath("../PoliceAI")
+race_manager_path = NodePath("../RaceManager")
